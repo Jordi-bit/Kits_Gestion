@@ -1,0 +1,377 @@
+:root {
+  --primary: #6366f1;
+  --primary-hover: #4f46e5;
+  --bg-dark: #0f172a;
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --success: #10b981;
+  --danger: #ef4444;
+  --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(5px);
+  display: none; /* Hidden by default */
+  justify-content: center;
+  align-items: center;
+  z-index: 10000;
+}
+
+.modal-content {
+  animation: modalIn 0.3s ease-out;
+}
+
+@keyframes modalIn {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+body {
+  background-color: var(--bg-dark);
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.15) 0px, transparent 50%);
+  color: var(--text-main);
+  font-family: var(--font-main);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+#app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+h1, h2, h3 {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  min-width: 0;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  font-size: 0.875rem;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-main);
+  border: 1px solid var(--glass-border);
+}
+
+.btn-ghost:hover {
+  background: var(--glass-border);
+}
+
+.input-group {
+  margin-bottom: 1rem;
+}
+
+label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+
+input, select {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--glass-border);
+  border-radius: 0.5rem;
+  padding: 0.625rem;
+  color: var(--text-main);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+option {
+  color: var(--text-main);
+  background-color: var(--bg-dark);
+}
+
+#year-filter option:hover {
+  background-color: var(--success) !important;
+  color: #fff !important;
+}
+
+input:focus {
+  border-color: var(--primary);
+}
+
+/* Invert date picker icon for dark theme */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  cursor: pointer;
+}
+
+.grid-dashboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.transaction-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.transaction-table th {
+  text-align: left;
+  padding: 1rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.transaction-table td {
+  padding: 1rem;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.income { color: var(--success); }
+.expense { color: var(--danger); }
+
+/* Custom Multi-level Selector */
+.product-picker {
+  position: relative;
+  z-index: 100;
+}
+
+.chart-tabs {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+}
+
+.chart-tab {
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+  font-weight: 500;
+}
+
+.chart-tab.active {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+.chart-container {
+  display: none;
+  position: relative;
+}
+
+.chart-container.active {
+  display: block;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+/* Maximize button */
+.panel-maximize-btn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: transparent;
+  border: 1px solid var(--glass-border);
+  border-radius: 0.4rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0.2rem 0.45rem;
+  transition: all 0.2s;
+  z-index: 10;
+}
+.panel-maximize-btn:hover {
+  background: var(--glass-border);
+  color: var(--text-main);
+}
+
+/* Maximized panel overlay */
+.panel-maximized {
+  position: fixed !important;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  z-index: 9000 !important;
+  background: var(--bg-dark);
+  padding: 2rem;
+  overflow-y: auto;
+  animation: expandPanel 0.25s ease-out;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.panel-maximized .chart-container.active {
+  flex: 1;
+  display: flex !important;
+  flex-direction: column;
+}
+
+/* Ensure headers and stats do not shrink and are visible */
+.panel-maximized .chart-container.active > div:not([style*="justify-content: center;"]) {
+  flex-shrink: 0;
+}
+
+/* Wrapper for charts to prevent infinite growth when maximized */
+.chart-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.panel-maximized .chart-container.active .chart-wrapper {
+  flex: 1;
+  display: flex !important;
+  flex-direction: column;
+  min-height: 0;
+  position: relative;
+  width: 100%;
+}
+
+/* Give the canvas the ability to flex and constrain it within its parent */
+.panel-maximized .chart-container.active canvas {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
+}
+
+@keyframes expandPanel {
+  from { opacity: 0; transform: scale(0.97); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.picker-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 99999;
+  width: 320px;
+  max-height: 450px;
+  overflow-y: auto;
+  margin-top: 0.5rem;
+  background: #1e293b;
+  border: 1px solid var(--glass-border);
+  border-radius: 0.75rem;
+  padding: 0.5rem;
+  display: none;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.4);
+}
+
+.picker-dropdown.active {
+  display: block;
+  animation: slideIn 0.2s ease-out;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.category-item {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.category-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.subcategory-list {
+  padding-left: 1rem;
+  border-left: 1px solid var(--glass-border);
+  margin: 0.25rem 0 0.5rem 0.5rem;
+}
+
+.subcategory-item {
+  padding: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* --- PDF Export Visibility Fix --- */
+/* When exporting, we force all chart containers to be block but positioned off-screen */
+body.pdf-exporting .chart-container {
+  display: block !important;
+  position: absolute !important;
+  left: -9999px !important;
+  top: 0 !important;
+  width: 1000px !important; /* Fixed width for consistent capture */
+  height: 500px !important; /* Fixed height for consistent capture */
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+body.pdf-exporting .chart-wrapper {
+  height: 450px !important;
+}
+
+.subcategory-item:hover {
+  background: rgba(99, 102, 241, 0.15);
+  color: var(--primary);
+  border-radius: 0.25rem;
+}

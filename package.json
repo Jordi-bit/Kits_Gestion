@@ -1,0 +1,47 @@
+{
+  "name": "kits_gestion",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "main": "electron_main.js",
+  "scripts": {
+    "dev": "vite",
+    "server": "node server/index.js",
+    "dev:all": "concurrently \"npm run server\" \"npm run dev\"",
+    "build": "vite build",
+    "preview": "vite preview",
+    "app:start": "electron .",
+    "app:dist": "vite build && electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^41.0.0",
+    "electron-builder": "^26.8.1",
+    "vite": "^7.3.1"
+  },
+  "dependencies": {
+    "chart.js": "^4.5.1",
+    "concurrently": "^9.2.1",
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "lucide": "^0.577.0",
+    "sqlite3": "^5.1.7"
+  },
+  "build": {
+    "appId": "com.jordibit.kitsgestion",
+    "productName": "Kits Gestión",
+    "directories": {
+      "output": "dist-electron"
+    },
+    "files": [
+      "dist/**/*",
+      "server/**/*",
+      "electron_main.js",
+      "package.json",
+      "node_modules/**/*"
+    ],
+    "win": {
+      "target": "portable"
+    },
+    "protocols": []
+  }
+}

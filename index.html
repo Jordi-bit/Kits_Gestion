@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestión Financiera - Jordi-bit</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  </head>
+  <body>
+    <div id="app">
+      <header style="margin-bottom: 3rem; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h1 style="font-size: 2rem; background: linear-gradient(to right, #6366f1, #a855f7); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">Kits-Arcade Gestión</h1>
+          <p style="color: var(--text-muted);">Control de ingresos y gastos</p>
+        </div>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+          <button id="export-pdf-btn" class="btn btn-ghost" style="padding: 0.5rem 1rem; font-size: 0.8rem; border-color: var(--primary); color: var(--primary);">
+            <span>📄</span> Exportar PDF
+          </button>
+          <div id="real-time-clock" class="glass-card" style="padding: 0.5rem 1.5rem; font-weight: 600; letter-spacing: 0.05em; min-width: 250px; text-align: center;">
+            Cargando...
+          </div>
+        </div>
+      </header>
+
+
+      <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem; margin-bottom: 2rem;">
+        <!-- Data Entry Form -->
+        <div id="form-card" class="glass-card" style="position: relative; z-index: 500;">
+          <button class="panel-maximize-btn" title="Maximizar" onclick="togglePanelMaximize('form-card', this)">⛶</button>
+          <h3 style="margin-bottom: 1.5rem;">Nueva Entrada</h3>
+          <form id="transaction-form">
+            <div class="input-group">
+              <label>Fecha</label>
+              <input type="date" id="t-date" required>
+            </div>
+            <div class="input-group">
+              <label>Descripción</label>
+              <div style="display: flex; gap: 0.5rem;">
+                <input type="text" id="t-desc" placeholder="Ej: Venta Mueble Arcade" required>
+                <div class="product-picker">
+                  <button type="button" id="picker-trigger" class="btn btn-ghost" title="Seleccionar Producto">
+                    <span id="selected-product-label">📋</span>
+                  </button>
+                  <div id="picker-dropdown" class="picker-dropdown">
+                    <!-- Dynamic categories will be injected here -->
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="input-group">
+                <label>Entrada (€)</label>
+                <input type="number" id="t-income" step="0.01" value="0.00">
+              </div>
+              <div class="input-group">
+                <label>Salida (€)</label>
+                <input type="number" id="t-expense" step="0.01" value="0.00">
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 1rem;">
+              Agregar Registro
+            </button>
+          </form>
+        </div>
+
+      <div id="tab-charts-container" class="glass-card" style="margin-bottom: 2rem; position: relative; z-index: 100;">
+        <button class="panel-maximize-btn" title="Maximizar" onclick="togglePanelMaximize('tab-charts-container', this)">⛶</button>
+        <div class="chart-tabs">
+          <button class="chart-tab active" data-tab="monthly">Flujo Mensual</button>
+          <button class="chart-tab" data-tab="category">Categorías</button>
+          <button class="chart-tab" data-tab="sales">Ventas Subproductos</button>
+          <button class="chart-tab" data-tab="annual">Balance Anual</button>
+          <button class="chart-tab" data-tab="queries">Solicitudes</button>
+        </div>
+
+        <div id="tab-monthly" class="chart-container active">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h3 style="margin: 0;">Flujo de Caja Mensual</h3>
+            <div class="glass-card" style="padding: 0.25rem 0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+              <label style="margin: 0; font-size: 0.7rem; color: var(--text-muted);">Año:</label>
+              <select class="tab-year-filter" style="border: none; background: transparent; padding: 0.25rem; width: auto; font-weight: 600;">
+                <option value="all">Todos</option>
+              </select>
+            </div>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="mainChart" height="150"></canvas>
+          </div>
+          <div id="monthly-net-stats" style="margin-top: 1.5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem;">
+            <!-- Monthly net balances will be injected here -->
+          </div>
+        </div>
+
+        <div id="tab-category" class="chart-container">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h3 style="margin: 0;">Evolución de Gastos por Categoría</h3>
+            <div class="glass-card" style="padding: 0.25rem 0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+              <label style="margin: 0; font-size: 0.7rem; color: var(--text-muted);">Año:</label>
+              <select class="tab-year-filter" style="border: none; background: transparent; padding: 0.25rem; width: auto; font-weight: 600;">
+                <option value="all">Todos</option>
+              </select>
+            </div>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="categoryChart" height="150"></canvas>
+          </div>
+        </div>
+
+        <div id="tab-sales" class="chart-container">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h3 style="margin: 0;">Tendencia de Ventas (Wallapop / Ebay)</h3>
+            <div class="glass-card" style="padding: 0.25rem 0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+              <label style="margin: 0; font-size: 0.7rem; color: var(--text-muted);">Año:</label>
+              <select class="tab-year-filter" style="border: none; background: transparent; padding: 0.25rem; width: auto; font-weight: 600;">
+                <option value="all">Todos</option>
+              </select>
+            </div>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="salesChart" height="150"></canvas>
+          </div>
+        </div>
+
+        <div id="tab-annual" class="chart-container">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h3>Balance Anual (Neto por Año)</h3>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <label style="font-size: 0.8rem; color: var(--text-muted);">Desde:</label>
+              <select id="annual-start-month" style="width: auto; padding: 0.25rem 0.5rem; background: rgba(255,255,255,0.05); color: var(--text-base); border: 1px solid var(--glass-border); border-radius: 0.25rem;">
+                <option value="01">Ene</option><option value="02">Feb</option><option value="03">Mar</option><option value="04">Abr</option>
+                <option value="05">May</option><option value="06">Jun</option><option value="07">Jul</option><option value="08">Ago</option>
+                <option value="09">Sep</option><option value="10">Oct</option><option value="11">Nov</option><option value="12">Dic</option>
+              </select>
+              <select id="annual-start-year" style="width: auto; padding: 0.25rem 0.5rem; background: rgba(255,255,255,0.05); color: var(--text-base); border: 1px solid var(--glass-border); border-radius: 0.25rem; font-weight: 600;"></select>
+              
+              <label style="font-size: 0.8rem; color: var(--text-muted); margin-left: 0.5rem;">Hasta:</label>
+              <select id="annual-end-month" style="width: auto; padding: 0.25rem 0.5rem; background: rgba(255,255,255,0.05); color: var(--text-base); border: 1px solid var(--glass-border); border-radius: 0.25rem;">
+                <option value="01">Ene</option><option value="02">Feb</option><option value="03">Mar</option><option value="04">Abr</option>
+                <option value="05">May</option><option value="06">Jun</option><option value="07">Jul</option><option value="08">Ago</option>
+                <option value="09">Sep</option><option value="10">Oct</option><option value="11">Nov</option><option value="12">Dic</option>
+              </select>
+              <select id="annual-end-year" style="width: auto; padding: 0.25rem 0.5rem; background: rgba(255,255,255,0.05); color: var(--text-base); border: 1px solid var(--glass-border); border-radius: 0.25rem; font-weight: 600;"></select>
+            </div>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="annualChart" height="120"></canvas>
+          </div>
+          <div id="annual-detail-stats" style="margin-top: 1.5rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
+            <!-- Detailed stats for selected annual year -->
+          </div>
+        </div>
+
+        <div id="tab-queries" class="chart-container">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h3 style="margin: 0;">Consultas Rápidas</h3>
+            <div class="glass-card" style="padding: 0.25rem 0.75rem; display: flex; align-items: center; gap: 0.5rem;">
+              <label style="margin: 0; font-size: 0.7rem; color: var(--text-muted);">Año:</label>
+              <select class="tab-year-filter" style="border: none; background: transparent; padding: 0.25rem; width: auto; font-weight: 600;">
+                <option value="all">Todos</option>
+              </select>
+            </div>
+          </div>
+          
+          <div style="margin-bottom: 1.5rem;">
+            <label style="display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem;">Selecciona una consulta:</label>
+            <select id="query-selector" style="width: 100%; padding: 0.75rem; background: rgba(255,255,255,0.05); color: var(--text-base); border: 1px solid var(--glass-border); border-radius: 0.5rem; font-size: 1rem;">
+              <option value="top_products">Top 3 Productos Más Vendidos</option>
+              <option value="most_expensive">Producto Más Caro Vendido</option>
+              <option value="best_month">Mes con Más Beneficios</option>
+              <option value="worst_month">Mes con Menos Beneficios</option>
+              <option value="best_category">Categoría con Más Beneficios</option>
+              <option value="worst_category">Categoría con Menos Beneficios</option>
+            </select>
+          </div>
+
+          <div id="query-results-container" style="min-height: 150px; display: flex; flex-direction: column; gap: 1rem;">
+            <!-- Results will be injected here -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="category-manager-card" class="glass-card" style="margin-bottom: 2rem; position: relative; z-index: 50;">
+        <button class="panel-maximize-btn" title="Maximizar" onclick="togglePanelMaximize('category-manager-card', this)">⛶</button>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+          <h3 style="margin: 0;">Gestión de Categorías y Productos</h3>
+          <button id="toggle-category-manager" class="btn btn-ghost" style="padding: 0.25rem 1rem; font-size: 0.8rem;">Mostrar Gestor</button>
+        </div>
+        <div id="category-manager-container" style="display: none;">
+          <div id="category-manager-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem;">
+            <!-- Categories and their subproducts will be managed here -->
+          </div>
+        </div>
+      </div>
+
+      <div id="history-card" class="glass-card" style="position: relative; z-index: 10;">
+        <button class="panel-maximize-btn" title="Maximizar" onclick="togglePanelMaximize('history-card', this)">⛶</button>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+          <h3 style="margin: 0;">Historial de Movimientos</h3>
+          <div id="history-filter-form" style="display: flex; align-items: center; gap: 0.75rem; background: rgba(0,0,0,0.1); padding: 0.5rem 1rem; border-radius: 0.5rem; border: 1px solid var(--glass-border);">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <label style="margin: 0; font-size: 0.75rem;">Desde:</label>
+              <input type="date" id="filter-start" style="padding: 0.2rem 0.5rem; font-size: 0.8rem; width: auto;">
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <label style="margin: 0; font-size: 0.75rem;">Hasta:</label>
+              <input type="date" id="filter-end" style="padding: 0.2rem 0.5rem; font-size: 0.8rem; width: auto;">
+            </div>
+            <button id="apply-history-filter" class="btn btn-primary" style="padding: 0.25rem 0.75rem; font-size: 0.8rem;">Filtrar</button>
+            <button id="reset-history-filter" class="btn btn-ghost" style="padding: 0.25rem 0.75rem; font-size: 0.8rem;">Limpiar</button>
+          </div>
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="transaction-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Descripción</th>
+                <th>Producto</th>
+                <th>Entrada</th>
+                <th>Salida</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="transaction-list">
+              <!-- Rows will be injected here -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <!-- Custom Prompt Modal -->
+    <div id="custom-prompt" class="modal-overlay">
+      <div class="glass-card modal-content" style="width: 400px; padding: 2rem;">
+        <h3 id="prompt-title" style="margin-bottom: 1.5rem;">Entrada</h3>
+        <div class="input-group">
+          <input type="text" id="prompt-input" placeholder="Escribe aquí..." style="width: 100%;">
+        </div>
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem; justify-content: flex-end;">
+          <button id="prompt-cancel" class="btn btn-ghost">Cancelar</button>
+          <button id="prompt-ok" class="btn btn-primary">Aceptar</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
